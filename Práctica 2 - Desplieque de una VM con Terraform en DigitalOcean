@@ -1,0 +1,56 @@
+--Instalar Repositorios
+sudo dnf install -y yum-utils
+sudo dnf config-manager --add-repo https://rpm.releases.hashicorp.com/RHEL/hashicorp.repo
+
+--Obligar a Usar Repositorio 9
+sudo sed -i 's/$releasever/9/g' /etc/yum.repos.d/hashicorp.repo 
+
+sudo dnf install terraform -y
+terraform -version
+
+--Generar LLave
+ssh-keygen -t rsa
+
+--Crear Carpeta Terraform
+mkdir ~/do_terraform
+cd ~/do_terraform
+export DIGITALOCEAN_TOKEN="token de digital ocean"
+
+nano main.tf
+--Agregar en el nano para crear distribución Ubuntu
+terraform {
+  required_providers {
+    digitalocean = {
+      source  = "digitalocean/digitalocean"
+      version = "~> 2.0"
+    }
+  }
+}
+
+provider "digitalocean" {}
+
+resource "digitalocean_ssh_key" "mi_llave" {
+  name       = "Llave-RHEL-Ansible"
+  public_key = file("~/.ssh/id_rsa.pub")
+}
+[2:47 p. m., 25/11/2026] Ashley Céspedes: resource "digitalocean_droplet" "os3vm" {
+  image     = "ubuntu-22-04-x64"
+  name      = "OS3vm"
+  region    = "nyc1"
+  size      = "s-1vcpu-1gb"
+  ssh_keys  = [digitalocean_ssh_key.mi_llave.fingerprint]
+}
+
+output "ip_address" {
+  value = digitalocean_droplet.os3vm.ipv4_address
+}
+
+--Verificar
+terraform init
+terraform plan
+
+--Desplegar Máquina
+terraform apply
+
+--Recargar digital ocean y buscar ip
+ssh root@ipdigitalocean
