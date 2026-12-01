@@ -1,0 +1,38 @@
+--Crear Playbook Windows
+nano instalar_notepad.yml
+---
+- name: Instalacion de aplicaciones en Windows
+  hosts: win
+  tasks:
+    - name: Instalar Chocolatey
+      win_chocolatey:
+        name: chocolatey
+        state: present
+
+    - name: Instalar Notepad++
+      win_chocolatey:
+        name: notepadplusplus
+        state: present
+
+--Crear Playbook Linux
+nano instalar_nginx.yml
+---
+- name: Configurar Servidor Web NGINX
+  hosts: linux
+  become: yes
+  tasks:
+    - name: Actualizar repositorios e instalar NGINX
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Iniciar el servicio y habilitarlo al arranque
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+--Ejecutar
+ansible-playbook instalar_notepad.yml
+ansible-playbook instalar_nginx.yml
