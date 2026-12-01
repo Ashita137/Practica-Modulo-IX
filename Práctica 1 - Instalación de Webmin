@@ -1,0 +1,30 @@
+--Editar Repositorio de Webmin
+sudo nano /etc/yum.repos.d/webmin.repo
+
+[Webmin]
+name=Webmin Distribution Neutral
+#baseurl=https://download.webmin.com/download/yum
+mirrorlist=https://download.webmin.com/download/yum/mirrorlist
+enabled=1
+gpgcheck=1
+gpgkey=https://download.webmin.com/jcameron-key.asc
+
+sudo dnf makecache
+sudo dnf install webmin --nogpgcheck -y
+
+--Habilitar Servicios
+sudo systemctl enable --now webmin
+sudo systemctl status webmin
+
+--Habilitar Puertos
+sudo firewall-cmd --permanent --add-port=10000/tcp
+sudo firewall-cmd --reload
+
+--Obtener IP
+ip a
+
+--Manejar de Manera Gráfica
+Administración de usuarios: Crear, y eliminar una cuenta de usuario, 
+Gestión de servicios: Iniciar, detener y reiniciar servicio del sistema (Ej SSH). Configuración de red: Configurar una IP estatica en interfaces de red, 
+Administración de software: actualizar, Instalar,y eliminar Alguna herramienta.
+Gestión de archivos y directorios: Explorar, editar un archivo y eliminarlo. Monitorización del sistema: Supervisar el rendimiento del sistema,(Memoria, Procesador Armacenamiento)
