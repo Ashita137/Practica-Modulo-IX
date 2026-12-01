@@ -1,0 +1,5 @@
+--Ad Hoc Windows
+ansible win -m win_copy -a 'src="C:\Users\Ansible\Desktop\Prueba.txt" dest="C:\Users\Ansible\Documents\Prueba_copia.txt" remote_src=yes'
+
+--Ad Hoc Linux
+ansible linux -m reboot -b
