@@ -1,0 +1,56 @@
+--REDHAT
+-- Instalar Ansible
+sudo dnf install python3-pip -y
+pip3 install ansible pywinrm
+ansible --version
+
+--Generar Llave
+ssh-keygen -t rsa
+cat ~/.ssh/id_rsa.pub
+
+ssh root@ipdigocean
+
+--LINUX2(UBUNTU)
+--Crear Usuario y Darle Privilegios
+adduser ansible
+echo "ansible ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ansible
+
+--Crear Directorio y Suministar Llave
+mkdir -p /home/ansible/.ssh
+nano /home/ansible/.ssh/authorized_keys
+
+--Permisos
+chown -R ansible:ansible /home/ansible/.ssh
+chmod 700 /home/ansible/.ssh
+chmod 600 /home/ansible/.ssh/authorized_keys
+exit
+
+--REDHAT
+ssh ansible@ipdigocean
+
+--WINDOWS
+--Crear Usuario y Darle Privilegios
+net user ansible 1234 /add
+net localgroup administrators ansible /add
+
+--Instalar Ansible
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$url = "https://raw.githubusercontent.com/ansible/ansible-documentation/devel/examples/scripts/ConfigureRemotingForAnsible.ps1"
+$file = "$env:temp\ConfigureRemotingForAnsible.ps1"
+(New-Object -TypeName System.Net.WebClient).DownloadFile($url, $file)
+powershell.exe -ExecutionPolicy ByPass -File $file
+ipconfig
+
+--REDHAT
+--Agregar Hosts
+sudo mkdir -p /etc/ansible
+sudo nano /etc/ansible/hosts
+
+[linux]
+143.244.150.213 ansible_user=ansible ansible_python_interpreter=/usr/bin/python3
+[win]
+192.168.126.132 ansible_user=ansible ansible_password=1234 ansible_connection=winrm ansible_winrm_server_cert_validation=ignore
+
+--Prueba PingPong
+ansible linux -m ping
+ansible win -m win_ping
